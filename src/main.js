@@ -5,16 +5,17 @@ import { WORLD, makeForest, normalizeVector } from './world.js';
 class ForestScene extends Phaser.Scene {
   constructor(){super('forest');this.touch={x:0,y:0};}
   create(){
+    this.makeHero();
     this.physics.world.setBounds(0,0,WORLD.width,WORLD.height);
     this.drawGround();this.drawStream();this.drawPath();this.drawCottage();this.drawTrees();
     this.createActors();
-    this.player=this.physics.add.sprite(1080,850,'hero').setDepth(850).setCollideWorldBounds(true).setSize(13,12).setOffset(9,23);
+    this.player=this.physics.add.sprite(1080,850,'hero','0').setDepth(850).setCollideWorldBounds(true).setSize(13,12).setOffset(9,23);
     this.physics.add.collider(this.player,this.obstacles);
     this.cameras.main.startFollow(this.player,true,.09,.09);this.cameras.main.setBounds(0,0,WORLD.width,WORLD.height);
     this.cameras.main.setZoom(Math.min(this.scale.width/960,this.scale.height/600,1.2));
     this.keys=this.input.keyboard.addKeys('W,A,S,D,UP,DOWN,LEFT,RIGHT');
-    this.anims.create({key:'walk',frames:[0,1,2,3].map(frame=>({key:'hero',frame})),frameRate:8,repeat:-1});
-    this.anims.create({key:'idle',frames:[{key:'hero',frame:0}],frameRate:1});
+    this.anims.create({key:'walk',frames:[0,1,2,3].map(frame=>({key:'hero',frame:String(frame)})),frameRate:8,repeat:-1});
+    this.anims.create({key:'idle',frames:[{key:'hero',frame:'0'}],frameRate:1});
     this.hint=document.querySelector('#hint');this.dialogue=document.querySelector('#dialogue');
     const interact=()=>this.interact();this.input.keyboard.on('keydown-E',interact);this.input.keyboard.on('keydown-SPACE',interact);
     document.querySelector('#interact').addEventListener('pointerdown',interact);
@@ -82,8 +83,8 @@ class ForestScene extends Phaser.Scene {
   }
   makeHero(){
     const texture=this.textures.createCanvas('hero',36,48),ctx=texture.getContext();
-    for(let f=0;f<4;f++){const x=f*9;ctx.fillStyle='#17271d';ctx.fillRect(x+2,39,6,6);ctx.fillStyle='#b77c55';ctx.fillRect(x+1,10,7,17);ctx.fillStyle='#d4a078';ctx.fillRect(x+2,1,6,12);ctx.fillStyle='#30251f';ctx.fillRect(x+1,0,7,5);ctx.fillStyle='#3e5d78';ctx.fillRect(x,25+(f%2),9,14-(f%2));}
-    texture.refresh();
+    for(let f=0;f<4;f++){const x=f*9;ctx.fillStyle='#17271d';ctx.fillRect(x+1,39,7,6);ctx.fillStyle='#b77c55';ctx.fillRect(x+1,10,7,17);ctx.fillStyle='#d4a078';ctx.fillRect(x+2,1,6,12);ctx.fillStyle='#30251f';ctx.fillRect(x+1,0,7,5);ctx.fillStyle='#3e5d78';ctx.fillRect(x,25+(f%2),9,14-(f%2));}
+    texture.refresh();for(let f=0;f<4;f++)texture.add(String(f),0,f*9,0,9,48);
   }
   interact(){
     const items=[...this.people,...this.creatures,{x:930,y:650,name:'FERNKEEP COTTAGE',line:'A warm cottage beneath the old trees.'},{x:1650,y:790,name:'MOONGLASS STREAM',line:'Clear water slips over pale stones. Something glimmers below.'}];
@@ -101,5 +102,4 @@ class ForestScene extends Phaser.Scene {
   }
 }
 const config={type:Phaser.AUTO,parent:'game',width:960,height:600,pixelArt:true,roundPixels:true,physics:{default:'arcade',arcade:{debug:false}},scale:{mode:Phaser.Scale.RESIZE,autoCenter:Phaser.Scale.CENTER_BOTH},scene:[ForestScene]};
-const game=new Phaser.Game(config);
-game.events.once('ready',()=>{const scene=game.scene.getScene('forest');scene.makeHero();});
+new Phaser.Game(config);
