@@ -1,0 +1,3 @@
+# Android packaging plan
+
+Android packaging is intentionally not included in this first browser-playable milestone. The intended wrapper is a small native Android project with a local WebView loading the built `dist/` assets from the APK. It must work offline and must not replace the Phaser runtime or require a remote server. Add the wrapper only after desktop and tablet gameplay/performance checks pass.
