@@ -1,0 +1,3 @@
+# Architecture
+
+Vite bundles Phaser 3 locally, so the built game does not require a runtime CDN. The Phaser scene owns rendering, input, camera and interaction. Pure deterministic generation and movement helpers live in `src/world.js` and are covered by Node's built-in test runner. Next refactor should separate terrain, actors, interaction and persistence without changing gameplay. Android packaging is deferred until browser gameplay and device performance are reviewed. The eventual Android WebView must load bundled local assets only. No cloud backend or extra AI model is required.
